@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e2530">
+<title>傳統車床模擬器 S480</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%2322c55e'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%231e2530'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="view"></div>
+
+  <header id="topbar">
+    <span class="title">傳統車床模擬器 <small>S480×1000</small></span>
+    <span id="stage" class="pill">版本 1.2</span>
+    <span class="grow"></span>
+    <button class="tb" id="btn-learn">🔍 認識車床</button>
+    <button class="tb" id="btn-practice" title="練習模式：看圖面、車削、量測、評分">🎯 練習</button>
+    <button class="tb" id="btn-cal" title="游標卡尺量測（主軸要停止）">📏 卡尺</button>
+    <span id="viewsel" class="seg" role="group" aria-label="3D 視角"><span class="seg-k">👁 視角</span><button class="tb" data-view="all" title="整台車床">全景</button><button class="tb" data-view="tool" title="靠近看刀尖和工件">刀尖</button><button class="tb" data-view="top" title="從上往下看：刀尖和工件的相對位置">上視圖</button></span>
+    <button class="tb" id="btn-backlash" title="背隙開／關">背隙：開</button>
+    <button class="tb" id="btn-set" title="背隙設定、聲音">⚙ 設定</button>
+    <button class="tb" id="btn-help">操作說明</button>
+    <button class="tb" id="btn-conn">📱 連線</button>
+    <span id="conn" class="pill wait">連線中…</span>
+    <button class="tb" id="btn-more" title="更多功能">☰</button>
+  </header>
+  <div id="more" class="panel"></div>
+
+  <div id="wheelbar" aria-label="手輪"></div>
+  <div id="dock-left" class="dock"></div>
+  <div id="dock-right" class="dock"></div>
+
+  <nav id="tabs">
+    <button data-key="carriage">大手輪</button>
+    <button data-key="cross">中手輪</button>
+    <button data-key="compound">小手輪</button>
+  </nav>
+
+  <aside id="info" class="panel">
+    <h3>連線資訊</h3>
+    <table>
+      <tr><th>版本</th><td id="ver">-</td></tr>
+      <tr><th>裝置</th><td id="dev">-</td></tr>
+      <tr><th>本機 IP</th><td id="cip">-</td></tr>
+      <tr><th>3D</th><td id="gl">-</td></tr>
+      <tr><th>FPS</th><td id="fps">-</td></tr>
+    </table>
+    <div id="qrbox">
+      <img id="qr" src="qr.svg" alt="QR Code">
+      <div id="url">-</div>
+      <div class="hint">手機掃這個 QR Code 進入</div>
+    </div>
+  </aside>
+
+  <div id="help" class="panel">
+    <h3>操作說明</h3>
+    <table>
+      <tr class="m-only"><th>手機手輪</th><td>手指在手輪上<b>畫圓</b>，或在刻度條上<b>左右拖</b>（拖 1 格間距 = 1 格）；按住 <kbd>+1 格</kbd> 會連續轉</td></tr>
+      <tr class="m-only"><th>手機畫面</th><td>再點一次目前的手輪頁籤 = <b>收起／展開</b>面板；3D 單指旋轉、雙指縮放；其他功能在右上 <b>☰</b></td></tr>
+      <tr class="d-only"><th>打開手輪</th><td>點左邊的<b>手輪圖示</b>（或點 3D 上的手輪）跳出手輪視窗；拖<b>標題列</b>可以移動，按 ✕ 關閉</td></tr>
+      <tr><th>轉手輪</th><td>在手輪圖上<b>拖曳畫圓</b>：中、小手輪<b>順時針 = +</b>；大手輪跟實機一樣<b>逆時針 = + = 往夾頭</b>，刻度 0 → 19.9 mm 由小變大</td></tr>
+      <tr><th>轉 1 格</th><td>滑鼠滾輪，或按 <kbd>−1 格</kbd> <kbd>+1 格</kbd></td></tr>
+      <tr><th>轉 10 格</th><td>按住 <kbd>Shift</kbd> 滾滾輪</td></tr>
+      <tr><th>鍵盤</th><td><kbd>←</kbd>往夾頭 <kbd>→</kbd>往尾座 大手輪　<kbd>↑</kbd><kbd>↓</kbd> 中手輪　<kbd>Z</kbd><kbd>X</kbd> 小手輪</td></tr>
+      <tr><th>主軸</th><td>下方面板：<b>▶ 正轉</b> 才能切削；換轉速要先 <b>■ 停止</b></td></tr>
+      <tr><th>背隙</th><td>換方向時刻度會先空轉幾格，拖板才動（上方「背隙」開關、⚙ 設定格數）</td></tr>
+      <tr><th>撞刀</th><td>撞夾頭、主軸沒轉就進刀、反轉切削、一次吃太深（超過 5 mm）→ 警報、主軸停止</td></tr>
+      <tr><th>量測</th><td>主軸停止後按 <b>📏 卡尺</b>：外徑（外測爪）、長度（深度桿）；自己讀副尺，輸入讀數後按「核對」</td></tr>
+      <tr><th>練習</th><td>按 <b>🎯 練習</b>（要先通過找零件小測驗）：選等級 → 看圖面 → 車削 → 量測 → 交件評分</td></tr>
+      <tr><th>刻度歸零</th><td>像實機一樣把<b>刻度環</b>的 0 對準基準線（只改刻度讀數）</td></tr>
+      <tr><th>數值歸零</th><td>「轉了幾格、換算幾 mm」從 0 重新算（刻度環不動）</td></tr>
+      <tr><th>3D 視角</th><td>上方 <b>👁 視角</b> 選：全景／刀尖／上視圖；左鍵拖曳旋轉、右鍵平移、滾輪縮放</td></tr>
+      <tr><th>零件名稱</th><td>滑鼠移到零件上會顯示名稱；按 <b>🔍 認識車床</b> 看說明、做找零件小測驗</td></tr>
+    </table>
+    <div class="hint">點一下關閉</div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
